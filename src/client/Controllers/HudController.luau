@@ -1,8 +1,7 @@
 --!strict
--- Ref 03 + phase 9 HUD at 1920×1080: ~88 px square, ~10 px between
--- buttons, centered at bottom with a 22 px margin. Dark 2–3 px rim,
--- 3 px corners, glossy diagonal mid-stop and 2.5 px text outline.
--- Selection gets a 1.5 px white frame and a ~5 px lift.
+-- Main HUD layout: prestige progress + goal banner at the top, hint card top-right, pass ad and
+-- currencies on the right, Settings/Teleport round buttons on the left, combo boosts
+-- bottom-left, and the big glossy menu dock in the bottom middle.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -24,12 +23,61 @@ local WorldContext = require(UI.WorldContext)
 local RuneGainFeed = require(UI.RuneGainFeed)
 local Budget = require(UI.WorldGuiBudget)
 
-local Hud = {}
-local buttonSize = 88
-local gap = 10
-local dockWidth = (buttonSize + gap) * #Navigation.pages - gap
+local HudGoal = require(UI.HudGoal)
+local HudHint = require(UI.HudHint)
+local HudKit = require(UI.HudKit)
+local HudSide = require(UI.HudSide)
+local Shop = require(Shared.Config.Shop)
 
-local function mountDock(root: Frame, scope: Scope.Scope, screen: ScreenGui)
+local Hud = {}
+local buttonSize = 104
+local gap = 14
+-- Settings and Teleport live on the left side instead of the dock.
+local sidePages: { [string]: boolean } = { settings = true, teleport = true }
+local dockPages: { Navigation.Page } = {}
+for _, page in Navigation.pages do
+	if not sidePages[page.id] then
+		table.insert(dockPages, page)
+	end
+end
+local dockWidth = (buttonSize + gap) * #dockPages - gap
+local cheapestOffer = math.huge
+for _, offer in Shop.Offers do
+	cheapestOffer = math.min(cheapestOffer, offer.cost)
+end
+
+-- Rounder corners and a bright rim on the classic glossy dock tile.
+local function softenTile(button: GuiButton, color: Color3)
+	for _, descendant in button:GetDescendants() do
+		if descendant:IsA("UICorner") and descendant.Parent ~= nil then
+			local owner = descendant.Parent
+			if owner == button or owner.Name == "DiagonalStripes" or owner.Name == "Shine" then
+				descendant.CornerRadius = UDim.new(0.22, 0)
+			end
+		end
+	end
+	HudKit.round(button, 0.22)
+	local rim = Gui.stroke(button, color:Lerp(Color3.new(1, 1, 1), 0.65), 3)
+	rim.BorderStrokePosition = Enum.BorderStrokePosition.Outer
+end
+
+local function badge(parent: GuiButton): Frame
+	local dot = Gui.frame(parent, "Badge", UDim2.fromScale(0.34, 0.34), UDim2.fromScale(1.08, -0.1))
+	dot.AnchorPoint = Vector2.new(1, 0)
+	dot.ZIndex = 5
+	Gui.aspect(dot, 1)
+	HudKit.bubble(
+		dot,
+		{ Color3.fromRGB(255, 110, 110), Color3.fromRGB(220, 30, 40) },
+		Color3.new(1, 1, 1),
+		0.5
+	)
+	HudKit.text(dot, "!", UDim2.fromScale(0.8, 0.8), UDim2.fromScale(0.1, 0.08), { max = 28 })
+	dot.Visible = false
+	return dot
+end
+
+local function mountDock(root: Frame, scope: Scope.Scope, screen: ScreenGui): Frame
 	local dock = Gui.frame(
 		root,
 		"MenuDock",
@@ -77,13 +125,14 @@ local function mountDock(root: Frame, scope: Scope.Scope, screen: ScreenGui)
 				motions[index] = nil
 			end
 			button.Size = UDim2.fromOffset(tileSize, tileSize)
-			button.Position = tilePosition(index, selected == Navigation.pages[index].id)
+			button.Position = tilePosition(index, selected == dockPages[index].id)
 		end
 	end
 	scope.add(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(layout))
 
 	local selection: { [Navigation.PageId]: (boolean) -> () } = {}
-	for index, page in Navigation.pages do
+	local shopBadge: Frame? = nil
+	for index, page in dockPages do
 		local button = Kit.bigButton(dock, {
 			label = page.caption or string.upper(page.title),
 			icon = page.id,
@@ -95,6 +144,10 @@ local function mountDock(root: Frame, scope: Scope.Scope, screen: ScreenGui)
 			end,
 		})
 		dockButtons[index] = button
+		softenTile(button, page.accent)
+		if page.id == "shop" then
+			shopBadge = badge(button)
+		end
 		local ring = Gui.stroke(button, Color3.fromRGB(255, 255, 255), 1, 0.14)
 		ring.Enabled = false
 		selection[page.id] = function(on)
@@ -139,6 +192,7 @@ local function mountDock(root: Frame, scope: Scope.Scope, screen: ScreenGui)
 			apply(true)
 		end
 	end))
+	return shopBadge :: Frame
 end
 
 function Hud.init() end
@@ -161,12 +215,15 @@ function Hud.start()
 	scope.onDestroy(function()
 		runeScreen:Destroy()
 	end)
-	local drawWallet = HudWallet.mount(root, scope)
+	local drawWallet = HudWallet.mount(root, scope, player)
 	local fill, stripScreen = HudStatus.strip(playerGui, scope)
 	local drawProgress = HudStatus.progress(root, fill, player)
 	local eventScreen = HudStatus.eventPill(playerGui, player, scope)
 	HudStatus.boosts(root, player, scope)
-	mountDock(dockRoot, Scope.new(dockScreen), dockScreen)
+	local drawGoal = HudGoal.mount(root, playerGui, scope)
+	HudHint.mount(root, playerGui, scope)
+	HudSide.mount(root, scope)
+	local shopBadge = mountDock(dockRoot, Scope.new(dockScreen), dockScreen)
 	local function refreshVisibility()
 		local show = playerGui:GetAttribute("SkillTreeOpen") ~= true
 		screen.Enabled = show
@@ -206,12 +263,15 @@ function Hud.start()
 			Budget.fit(playerGui, player)
 		end
 		drawProgress(state)
+		drawGoal(state)
+		-- "!" on the Shop when Star Tokens can buy a boost.
+		shopBadge.Visible = state.data.tokens >= cheapestOffer
 	end)
 	if RunService:IsStudio() then
 		Glyphs.selfTest()
 		for _, page in Navigation.pages do
 			assert(
-				Glyphs.hasVisiblePieces(dockRoot, page.id),
+				Glyphs.hasVisiblePieces(if sidePages[page.id] then root else dockRoot, page.id),
 				"HUD button glyph is missing: " .. page.id
 			)
 		end

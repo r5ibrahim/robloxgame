@@ -141,7 +141,7 @@ function RuneGainFeed.mount(
 		end
 		local portrait = view.X < view.Y
 		local compact = view.Y < 600 or portrait
-		local inset = if playerGui then playerGui:GetAttribute("LeaderboardInset") else nil
+		local inset = if playerGui then playerGui:GetAttribute("TopRightInset") else nil
 		local edge = if compact then 8 else 10
 		local listOpen = typeof(inset) == "number" and inset > 0
 		maxRows = if portrait
@@ -299,7 +299,7 @@ function RuneGainFeed.mount(
 
 	scope.add(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit))
 	if playerGui then
-		scope.add(playerGui:GetAttributeChangedSignal("LeaderboardInset"):Connect(fit))
+		scope.add(playerGui:GetAttributeChangedSignal("TopRightInset"):Connect(fit))
 	end
 	scope.add(Navigation.changed:Connect(function(page)
 		menuOpen = page ~= nil

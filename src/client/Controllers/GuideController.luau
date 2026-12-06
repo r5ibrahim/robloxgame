@@ -102,7 +102,7 @@ end
 
 local function buildCard(root: Frame, close: () -> ())
 	local card =
-		Gui.frame(root, "GuideCard", UDim2.fromScale(0.3, 0.1), UDim2.fromScale(0.5, 0.115))
+		Gui.frame(root, "GuideCard", UDim2.fromScale(0.3, 0.1), UDim2.fromScale(0.5, 0.235))
 	card.AnchorPoint = Vector2.new(0.5, 0)
 	card.BackgroundColor3 = INK
 	card.BackgroundTransparency = 0.12
@@ -243,6 +243,10 @@ function Guide.start()
 		local rootPart = if character then character:FindFirstChild("HumanoidRootPart") else nil
 
 		screen.Enabled = step ~= nil
+		-- The HUD goal banner shares this spot and hides while the guide shows.
+		if playerGui:GetAttribute("GuideVisible") ~= screen.Enabled then
+			playerGui:SetAttribute("GuideVisible", screen.Enabled)
+		end
 		if index ~= shown then
 			if shown ~= nil and (index == nil or index > shown) and not dismissed then
 				Sfx.play("success")
@@ -257,7 +261,7 @@ function Guide.start()
 				TweenService:Create(
 					card,
 					TweenInfo.new(0.45, Enum.EasingStyle.Back),
-					{ Position = UDim2.fromScale(0.5, 0.115) }
+					{ Position = UDim2.fromScale(0.5, 0.235) }
 				):Play()
 			end
 		end

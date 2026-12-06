@@ -1,11 +1,7 @@
 --!strict
--- Phase 9 HUD ref, measured at 1920×1080: gold track 23 px tall,
--- dark RGB (36,25,7) with RGB (156,112,35) rim. Fill stops gold
--- RGB (255,245,123), (255,204,44), (255,237,82); diagonal banding.
--- Progress text sits at y≈34 (21 px orange-gold, 2.5 px edge) and y≈60
--- (19 px white). Event pill ~210×34 px with a black 16 px radius.
--- Boosts align 7 px from the right around mid-screen, title 23 px with
--- 21 px line spacing, no panel. Lines use stat hues and black outlines.
+-- Top of the HUD: a thin gold strip across the screen plus a big rainbow "Progress For
+-- Ascension N" heading with a chunky rounded bar. Also the live event pill (top-left) and the
+-- combo boost timers (bottom-left).
 local Workspace = game:GetService("Workspace")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Shop = require(Shared.Config.Shop)
@@ -18,6 +14,7 @@ local Theme = require(script.Parent.Theme)
 local Kit = require(script.Parent.Kit)
 local Style = require(script.Parent.Kit.Style)
 local ComboMeter = require(script.Parent.ComboMeter)
+local HudKit = require(script.Parent.HudKit)
 local Navigation = require(script.Parent.Navigation)
 
 local HudStatus = {}
@@ -26,39 +23,53 @@ local gold = Color3.fromRGB(255, 212, 50)
 local surgeNames = { runeLuck = "RUNE LUCK", essenceMult = "ESSENCE" } :: { [string]: string }
 
 function HudStatus.progress(root: Frame, fill: Frame, player: Player): Draw
-	local area = Gui.frame(
-		root,
-		"AscensionProgress",
-		UDim2.fromScale(468 / 1920, 136 / 1080),
-		UDim2.fromScale(0.5, 30 / 1080)
-	)
+	local area =
+		Gui.frame(root, "AscensionProgress", UDim2.fromScale(0.4, 0.14), UDim2.fromScale(0.5, 0.03))
 	area.AnchorPoint = Vector2.new(0.5, 0)
-	Gui.aspect(area, 468 / 136)
-	local heading = Kit.text(area, "", {
-		size = UDim2.fromScale(1, 28 / 136),
-		position = UDim2.fromScale(0, 0),
-		colors = { Color3.fromRGB(255, 222, 111), Color3.fromRGB(255, 155, 36) },
-		stroke = 2.5,
-		textSize = 27,
+	local heading = HudKit.text(area, "", UDim2.fromScale(1, 0.42), UDim2.fromScale(0, 0), {
+		colors = {
+			Color3.fromRGB(124, 243, 255),
+			Color3.fromRGB(181, 140, 255),
+			Color3.fromRGB(255, 122, 217),
+		},
+		rotation = 0,
+		max = 64,
+		stroke = 4,
 	})
-	local sub = Kit.text(area, "", {
-		size = UDim2.fromScale(1, 27 / 136),
-		position = UDim2.fromScale(0, 28 / 136),
-		stroke = 2.1,
-		textSize = 23,
+	local track = Gui.frame(area, "Bar", UDim2.fromScale(0.78, 0.22), UDim2.fromScale(0.11, 0.46))
+	track.BackgroundColor3 = HudKit.ink
+	track.BackgroundTransparency = 0.1
+	HudKit.round(track, 0.5)
+	Gui.stroke(track, HudKit.white, 3).BorderStrokePosition = Enum.BorderStrokePosition.Inner
+	local bar = Gui.frame(track, "Fill", UDim2.fromScale(0, 1))
+	bar.BackgroundColor3 = HudKit.white
+	bar.BackgroundTransparency = 0
+	HudKit.round(bar, 0.5)
+	local barGradient = Instance.new("UIGradient")
+	barGradient.Color = HudKit.sequence({
+		Color3.fromRGB(255, 236, 110),
+		Color3.fromRGB(255, 176, 60),
+		Color3.fromRGB(255, 120, 190),
 	})
-	local combo = Gui.frame(area, "ComboDisplay", UDim2.fromScale(1, 1))
+	barGradient.Parent = bar
+	local sub = HudKit.text(track, "", UDim2.fromScale(0.94, 0.8), UDim2.fromScale(0.03, 0.1), {
+		max = 26,
+		stroke = 2.4,
+	})
+	sub.ZIndex = bar.ZIndex + 2
+	local combo = Gui.frame(area, "ComboDisplay", UDim2.fromScale(1, 0.8), UDim2.fromScale(0, 0.62))
 	ComboMeter.new(combo, player)
 	local scope = Scope.new(area)
 	local menuOpen = false
 	local function fit()
 		local view = root.AbsoluteSize
 		local compact = view.Y > 0 and view.Y < 600 and view.X > view.Y
+		local portrait = view.X < view.Y
 		area.Size = if compact
-			then UDim2.fromScale(0.43, 0.22)
-			elseif view.X < view.Y then UDim2.fromScale(0.86, 0.14)
-			else UDim2.fromScale(500 / 1920, 145 / 1080)
-		area.Position = UDim2.fromScale(0.5, if compact then 0.044 else 30 / 1080)
+			then UDim2.fromScale(0.46, 0.2)
+			elseif portrait then UDim2.fromScale(0.94, 0.1)
+			else UDim2.fromScale(0.4, 0.15)
+		area.Position = UDim2.fromScale(0.5, if compact then 0.045 else 0.03)
 		combo.Visible = not compact or not menuOpen
 	end
 	scope.add(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit))
@@ -67,33 +78,38 @@ function HudStatus.progress(root: Frame, fill: Frame, player: Player): Draw
 		fit()
 	end))
 	fit()
-	local motion: Tween? = nil
+	local motions: { Tween } = {}
 	local lastFraction = -1
-	scope.onDestroy(function()
-		if motion then
+	local function cancel()
+		for _, motion in motions do
 			motion:Cancel()
 		end
-	end)
+		table.clear(motions)
+	end
+	scope.onDestroy(cancel)
 	return function(state)
 		local progress = state.data.essenceThisAscension
 		local requirement = state.stats.ascendRequirement
 		local fraction = ProgressFraction.ascension(progress, requirement)
-		heading.Text = string.format(
-			"Progress to Ascension %d: %.2f%%",
-			state.data.ascensions + 1,
-			if BigNum.gte(progress, requirement) then 100 else math.min(fraction * 100, 99.99)
+		local percent = if BigNum.gte(progress, requirement)
+			then 100
+			else math.min(fraction * 100, 99.99)
+		heading.Text = string.format("Progress For Ascension %d", state.data.ascensions + 1)
+		sub.Text = string.format(
+			"%.2f%%  ·  %s / %s Essence",
+			percent,
+			BigNum.format(progress),
+			BigNum.format(requirement)
 		)
-		sub.Text = BigNum.format(progress) .. "/" .. BigNum.format(requirement) .. " Essence"
 		if fraction ~= lastFraction or state.data.settings.reducedEffects then
-			if motion then
-				motion:Cancel()
-				motion = nil
-			end
+			cancel()
 			local size = UDim2.fromScale(fraction, 1)
 			if lastFraction < 0 or state.data.settings.reducedEffects then
 				fill.Size = size
+				bar.Size = size
 			else
-				motion = Theme.tween(fill, Theme.soft, { Size = size })
+				table.insert(motions, Theme.tween(fill, Theme.soft, { Size = size }))
+				table.insert(motions, Theme.tween(bar, Theme.soft, { Size = size }))
 			end
 			lastFraction = fraction
 		end
@@ -171,19 +187,20 @@ function HudStatus.boosts(root: Frame, player: Player, scope: Scope.Scope)
 		root,
 		"ComboBoosts",
 		UDim2.fromScale(scale, 110 / 1080),
-		UDim2.fromScale(0.996, 0.435)
+		UDim2.fromScale(0.006, 0.97)
 	)
-	list.AnchorPoint = Vector2.new(1, 0)
+	list.AnchorPoint = Vector2.new(0, 1)
 	Gui.aspect(list, 248 / 110)
 	local arrangement = Gui.list(list, 0)
-	arrangement.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	arrangement.HorizontalAlignment = Enum.HorizontalAlignment.Left
+	arrangement.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	local function line(value: string, color: Color3, height: number, size: number): TextLabel
 		return Kit.text(list, value, {
 			size = UDim2.fromScale(1, height / 110),
 			position = UDim2.fromScale(0, 0),
 			colors = { color:Lerp(Style.white, 0.45), color },
 			textSize = size,
-			align = Enum.TextXAlignment.Right,
+			align = Enum.TextXAlignment.Left,
 			stroke = 1.8,
 		})
 	end

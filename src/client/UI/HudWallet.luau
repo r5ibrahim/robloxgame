@@ -1,10 +1,6 @@
 --!strict
--- Ref 01 and phase 9 HUD, at 1920×1080: ~198×42 px, ~7 px from the
--- left, 6–7 px gaps, center stack near y=550. Near-black RGB (12,10,14)
--- 30% transparent, 1–2 px tinted rim, ~2 px corners. Text 18–21 px
--- (long names 12–15 px), 2 px outline, 10 px left inset, two-stop tint
--- gradient. Watermark ~30×30 px, 50% opacity. Essence plus ~28 px square;
--- 12 px white gain caption over the gap below it.
+-- Right-side currency stack (value + coin icon per row, Essence gets a "+" shop button and a
+-- "+X in Ns" income caption), with the game pass ad above it.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Config = require(Shared.Config)
 local Net = require(Shared.Net)
@@ -16,8 +12,9 @@ local Counter = require(script.Parent.Components.Counter)
 local Scope = require(script.Parent.Scope)
 local Kit = require(script.Parent.Kit)
 local Style = require(script.Parent.Kit.Style)
-local Glyphs = require(script.Parent.Kit.Glyphs)
 local Navigation = require(script.Parent.Navigation)
+local HudKit = require(script.Parent.HudKit)
+local HudPassAd = require(script.Parent.HudPassAd)
 
 local HudWallet = {}
 local zero = BigNum.zero()
@@ -41,98 +38,120 @@ type Sample = { second: number, amount: Types.BigNum }
 local function makeRow(parent: Frame, def: Types.CurrencyDef): Row
 	local essence = def.id == "essence"
 	local color = Kit.colors[def.id]
-	local panel = Kit.panel(parent, {
-		size = UDim2.fromScale(1, 42 / 636),
-		position = UDim2.fromScale(0, 0),
-		border = color,
-	})
-	panel.Name = def.id
+	local panel = Gui.frame(parent, def.id, UDim2.new(1, 0, 0, 52))
+	HudKit.bubble(
+		panel,
+		{ color:Lerp(Style.white, 0.3), color, color:Lerp(HudKit.ink, 0.45) },
+		color:Lerp(Style.white, 0.6),
+		0.32
+	)
 	panel.LayoutOrder = def.order
 	panel.Visible = false
-	local text = Kit.text(panel, "", {
-		size = UDim2.fromScale(0.75, 0.89),
-		position = UDim2.fromScale(0.047, 0.055),
-		colors = { color:Lerp(Style.white, 0.47), color },
-		stroke = 1.8,
-		textSize = if #def.name >= 13 then 17 else 23,
+	HudKit.text(panel, def.name, UDim2.fromScale(0.6, 0.3), UDim2.fromScale(0.07, 0.05), {
 		align = Enum.TextXAlignment.Left,
+		colors = { Style.white, color:Lerp(Style.white, 0.65) },
+		max = 16,
+		stroke = 1.8,
 	})
+	local text = HudKit.text(panel, "", UDim2.fromScale(0.7, 0.62), UDim2.fromScale(0.07, 0.33), {
+		align = Enum.TextXAlignment.Right,
+		colors = { Style.white, color:Lerp(Style.white, 0.55) },
+		max = 34,
+		stroke = 2.6,
+	})
+	local coin = Gui.frame(panel, "Coin", UDim2.fromScale(0.84, 0.84), UDim2.fromScale(0.98, 0.5))
+	coin.AnchorPoint = Vector2.new(1, 0.5)
+	Gui.aspect(coin, 1)
+	HudKit.bubble(
+		coin,
+		{ Style.white, color:Lerp(Style.white, 0.45) },
+		color:Lerp(HudKit.ink, 0.3),
+		0.5,
+		135
+	)
+	HudKit.glyph(coin, def.id, 0.7, color:Lerp(Style.black, 0.2))
 	if essence then
-		local plus = Style.button(panel, UDim2.fromScale(0.16, 0.73), UDim2.fromScale(0.79, 0.135))
+		local plus = Style.button(panel, UDim2.fromScale(0.8, 0.8), UDim2.fromScale(-0.03, 0.5))
 		plus.Name = "OpenShop"
-		Style.ribbon(plus, Color3.fromRGB(68, 70, 77))
-		Gui.square(plus)
-		Gui.stroke(plus, Style.black, 3).BorderStrokePosition = Enum.BorderStrokePosition.Inner
-		Kit.text(plus, "+", {
-			size = UDim2.fromScale(0.91, 0.93),
-			position = UDim2.fromScale(0.045, 0.015),
-			textSize = 30,
-			stroke = 1.4,
-		})
+		plus.AnchorPoint = Vector2.new(1, 0.5)
+		Gui.aspect(plus, 1)
+		HudKit.bubble(
+			plus,
+			{ Color3.fromRGB(140, 255, 160), Color3.fromRGB(30, 186, 90) },
+			HudKit.ink,
+			0.3
+		)
+		HudKit.text(
+			plus,
+			"+",
+			UDim2.fromScale(0.9, 0.9),
+			UDim2.fromScale(0.05, 0.02),
+			{ max = 40, stroke = 2.5 }
+		)
 		Style.press(plus, function()
 			Navigation.open:Fire("shop")
 		end)
-	else
-		Glyphs.draw(
-			panel,
-			def.id,
-			UDim2.fromScale(0.17, 0.74),
-			UDim2.fromScale(0.815, 0.13),
-			color:Lerp(Style.black, 0.27)
-		)
 	end
 
-	local prefix = def.name .. ": "
 	local set = Counter.bind(text, zero, function(value)
-		return prefix .. BigNum.format(value)
+		return BigNum.format(value)
 	end)
 	return { panel = panel, set = set }
 end
 
-function HudWallet.mount(root: Frame, scope: Scope.Scope): Render
-	local wallet = Gui.frame(
-		root,
-		"CurrencyStack",
-		UDim2.fromScale(198 / 1920, 636 / 1080),
-		UDim2.fromScale(7 / 1920, 0.5)
-	)
-	wallet.AnchorPoint = Vector2.new(0, 0.5)
+function HudWallet.mount(root: Frame, scope: Scope.Scope, player: Player): Render
+	local column = Gui.frame(root, "RightColumn", UDim2.fromOffset(0, 0))
+	column.AnchorPoint = Vector2.new(1, 0)
+	local adFrame = Gui.frame(column, "AdSlot", UDim2.fromScale(1, 0))
+	local ad = HudPassAd.mount(adFrame, player, scope)
+	local wallet = Gui.frame(column, "CurrencyStack", UDim2.fromScale(1, 1))
+	local layout = Gui.list(wallet, 0)
+	layout.VerticalAlignment = Enum.VerticalAlignment.Top
+	local rowHeight = 52
 	local function fit()
 		local view = root.AbsoluteSize
+		if view.Y <= 0 then
+			return
+		end
 		local portrait = view.X < view.Y
 		local compact = view.Y < 600
-		local height =
-			math.round(view.Y * (if portrait then 0.49 elseif compact then 0.56 else 636 / 1080))
-		local width =
-			math.round(view.X * (if portrait then 0.36 elseif compact then 0.145 else 215 / 1920))
-		wallet.Size = UDim2.fromOffset(width, height)
-		wallet.Position = UDim2.new(
-			0,
-			if compact then 5 else 9,
-			if compact and not portrait then 0.395 else 0.48,
-			0
+		local width = math.round(
+			math.clamp(view.X * (if portrait then 0.42 elseif compact then 0.2 else 0.15), 150, 320)
 		)
+		rowHeight = math.round(math.clamp(view.Y * (if compact then 0.075 else 0.052), 30, 60))
+		local gap = math.max(4, math.round(rowHeight * 0.14))
+		local adHeight = if ad.Visible and not compact then math.round(width * 0.42) else 0
+		local top = math.round(view.Y * (if portrait then 0.3 elseif compact then 0.04 else 0.19))
+		column.Position = UDim2.new(1, if compact then -6 else -12, 0, top)
+		column.Size = UDim2.fromOffset(width, view.Y - top - 8)
+		adFrame.Visible = adHeight > 0
+		adFrame.Size = UDim2.new(1, 0, 0, adHeight)
+		wallet.Position = UDim2.fromOffset(0, if adHeight > 0 then adHeight + gap * 2 else 0)
+		wallet.Size = UDim2.new(1, 0, 1, -(adHeight + gap * 2))
+		layout.Padding = UDim.new(0, gap)
+		for _, child in wallet:GetChildren() do
+			if child:IsA("Frame") then
+				child.Size = UDim2.new(1, 0, 0, rowHeight)
+			end
+		end
 	end
 	scope.add(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit))
-	fit()
-	local layout = Gui.list(wallet, 0)
-	layout.Padding = UDim.new(6.5 / 636, 0)
-	layout.VerticalAlignment = Enum.VerticalAlignment.Center
+	scope.add(ad:GetPropertyChangedSignal("Visible"):Connect(fit))
 
 	local rows: { [string]: Row } = {}
 	for _, def in Config.Currencies do
 		rows[def.id] = makeRow(wallet, def)
 	end
+	fit()
 	local first = rows.essence.panel
 	first.ZIndex = 2
-	local gainLabel = Kit.text(first, "", {
-		size = UDim2.fromScale(0.65, 0.32),
-		position = UDim2.fromScale(0.385, 0.895),
-		align = Enum.TextXAlignment.Right,
-		stroke = 1.5,
-		textSize = 13,
-	})
-	gainLabel.FontFace = Kit.font("Bold")
+	local gainLabel =
+		HudKit.text(first, "", UDim2.fromScale(0.9, 0.34), UDim2.fromScale(0.02, 1.0), {
+			align = Enum.TextXAlignment.Right,
+			colors = { Color3.fromRGB(200, 255, 200), HudKit.green },
+			max = 16,
+			stroke = 1.8,
+		})
 	gainLabel.Visible = false
 	local samples: { [number]: Sample } = {}
 	local since = math.floor(os.clock())

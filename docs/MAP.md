@@ -18,4 +18,5 @@ Rules: AGENTS.md. Searches skip generated mesh data via `.ignore` - never open f
 | Blender meshes | bake data in `shared/Mesh/*Data` (ignored); loader `shared/Mesh/BakedMesh`; client hydration `client/Mesh/Hydrator` |
 | Effects | `src/shared/Effects/<Name>.luau` (one per effect) |
 | Client UI | `client/Controllers/*` (one per feature) + `client/UI/*`; theme `UI/Theme`, kit `UI/Kit`, icons `UI/Icons` |
+| Main HUD | `HudController` + `UI/HudKit` (bubbly panels), `HudStatus` (prestige progress), `HudGoal` + `shared/GoalTracker` (next unlock / can-buy banner), `HudHint`, `HudPassAd`, `HudWallet` (right), `HudSide` (Settings/Teleport) |
 | Tests | `tests/*.spec.luau` (Lune); `scripts/check.ps1 [-Fix]` = types + selene + stylua |

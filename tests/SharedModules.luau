@@ -61,6 +61,7 @@ local stats = load("Stats", scriptTree) :: typeof(require("../src/shared/Stats")
 sharedTree.Stats = stats
 local formulas = load("Formulas", scriptTree) :: typeof(require("../src/shared/Formulas"))
 sharedTree.Formulas = formulas
+local goalTracker = load("GoalTracker", scriptTree) :: typeof(require("../src/shared/GoalTracker"))
 
 return {
 	Config = config,
@@ -68,6 +69,7 @@ return {
 	Shop = shop :: typeof(require("../src/shared/Config/Shop")),
 	BigNum = bigNum,
 	Formulas = formulas,
+	GoalTracker = goalTracker,
 	Stats = stats,
 	TitleRanks = sharedTree.TitleRanks :: typeof(require("../src/shared/TitleRanks")),
 	ReceiptHistory = sharedTree.ReceiptHistory :: typeof(require("../src/shared/ReceiptHistory")),

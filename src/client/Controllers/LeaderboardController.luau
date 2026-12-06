@@ -110,7 +110,7 @@ function Leaderboard.start()
 	local screen, root = Gui.screen(playerGui, "EssenceLeaderboard", 12)
 	local scope = Scope.new(screen)
 	local panel = Gui.frame(root, "Leaderboard", UDim2.fromOffset(0, 0))
-	panel.AnchorPoint = Vector2.new(1, 0)
+	panel.AnchorPoint = Vector2.new(0, 0)
 	local chrome = Gui.frame(panel, "Rows", UDim2.fromScale(1, 1))
 	Gui.panelFace(chrome, ACCENT)
 	local columns = Gui.frame(chrome, "Columns", UDim2.fromScale(1, 1))
@@ -122,7 +122,8 @@ function Leaderboard.start()
 		rows[index] = { root = frame, draw = draw }
 	end
 
-	local expanded = true
+	-- Starts collapsed on the left side so it does not cover the HUD; Tab or a click opens it.
+	local expanded = false
 	local compact = false
 	local page, pages = 1, 1
 	local pageSize = PAGE_SIZE
@@ -206,11 +207,10 @@ function Leaderboard.start()
 			then width
 			else math.min(width, if compact then 120 else 156)
 		panel.Size = UDim2.fromOffset(width, headerHeight)
-		panel.Position = UDim2.new(1, -edge, 0, edge)
-		toggle.root.Position = UDim2.fromOffset(width - toggleWidth, 0)
+		panel.Position = UDim2.new(0, edge, if view.X < view.Y then 0.2 else 0.27, 0)
+		toggle.root.Position = UDim2.fromOffset(0, 0)
 		toggle.root.Size = UDim2.fromOffset(toggleWidth, headerHeight)
 		if suppressed or not expanded then
-			playerGui:SetAttribute("LeaderboardInset", 0)
 			return
 		end
 
@@ -253,7 +253,6 @@ function Leaderboard.start()
 		chrome.Position = UDim2.fromOffset(0, headerHeight + gap)
 		chrome.Size = UDim2.fromOffset(width, y)
 		panel.Size = UDim2.fromOffset(width, headerHeight + gap + y)
-		playerGui:SetAttribute("LeaderboardInset", width + edge + gap)
 	end
 
 	local function schedule()
@@ -287,7 +286,7 @@ function Leaderboard.start()
 			ascensionsHeading.Text = if compact then "ASC." else "ASCENSIONS"
 			pageSize = if compact then COMPACT_PAGE_SIZE else PAGE_SIZE
 			page = 1
-			expanded = not compact
+			expanded = false
 		end
 		render()
 	end
@@ -317,7 +316,6 @@ function Leaderboard.start()
 		if pending then
 			task.cancel(pending)
 		end
-		playerGui:SetAttribute("LeaderboardInset", nil)
 	end)
 	for _, peer in Players:GetPlayers() do
 		add(peer)

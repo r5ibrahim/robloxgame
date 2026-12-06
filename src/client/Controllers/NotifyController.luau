@@ -82,7 +82,7 @@ function Notify.start()
 		local view = root.AbsoluteSize
 		local portrait = view.X < view.Y
 		local compact = view.Y < 600
-		local inset = playerGui:GetAttribute("LeaderboardInset")
+		local inset = playerGui:GetAttribute("TopRightInset")
 		local beside = not portrait and typeof(inset) == "number" and inset or 0
 		local width = math.round(
 			math.min(
@@ -99,7 +99,7 @@ function Notify.start()
 		stack.Position = UDim2.new(1, -beside - 9, 0, top)
 	end
 	scope.add(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize))
-	scope.add(playerGui:GetAttributeChangedSignal("LeaderboardInset"):Connect(resize))
+	scope.add(playerGui:GetAttributeChangedSignal("TopRightInset"):Connect(resize))
 	scope.add(Navigation.changed:Connect(function(page)
 		menuOpen = page ~= nil
 		resize()
