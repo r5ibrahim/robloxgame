@@ -138,8 +138,9 @@ function Leaderboard.start()
 		rows[index] = { root = frame, draw = draw }
 	end
 
-	-- Starts collapsed (a button at the top right); Tab or a click opens the full list.
-	local expanded = false
+	-- Starts open at the top right on desktop (collapsed on small screens); Tab or the
+	-- PLAYERS button toggles it.
+	local expanded = true
 	local compact = false
 	local page, pages = 1, 1
 	local pageSize = PAGE_SIZE
@@ -207,6 +208,8 @@ function Leaderboard.start()
 		chrome.Visible = expanded
 		sparkle.Visible = expanded
 		toggle.label.Text = if expanded then "PLAYERS  -" else "PLAYERS  +"
+		-- The hint card underneath hides while the open list covers it.
+		playerGui:SetAttribute("PlayerListOpen", expanded and not suppressed)
 
 		local view = root.AbsoluteSize
 		local width = math.round(
@@ -228,6 +231,11 @@ function Leaderboard.start()
 		panel.Position = UDim2.new(1, -edge, 0, edge)
 		toggle.root.Position = UDim2.fromOffset(width - toggleWidth, 0)
 		toggle.root.Size = UDim2.fromOffset(toggleWidth, headerHeight)
+		-- Toasts and the rune feed line up beside the open list (read by HudHint).
+		playerGui:SetAttribute(
+			"PlayerListInset",
+			if expanded and not suppressed then width + edge + gap else 0
+		)
 		if suppressed or not expanded then
 			return
 		end
@@ -304,7 +312,7 @@ function Leaderboard.start()
 			ascensionsHeading.Text = if compact then "ASC." else "ASCENSIONS"
 			pageSize = if compact then COMPACT_PAGE_SIZE else PAGE_SIZE
 			page = 1
-			expanded = false
+			expanded = not compact
 		end
 		render()
 	end

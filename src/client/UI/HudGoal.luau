@@ -55,7 +55,7 @@ local looks: { [string]: Look } = {
 }
 
 function HudGoal.mount(root: Frame, playerGui: PlayerGui, scope: Scope.Scope): Draw
-	local banner = Style.button(root, UDim2.fromOffset(0, 0), UDim2.fromScale(0.5, 0.235))
+	local banner = Style.button(root, UDim2.fromOffset(0, 0), UDim2.fromScale(0.5, 0.145))
 	banner.Name = "GoalBanner"
 	banner.AnchorPoint = Vector2.new(0.5, 0)
 	local _, rim = HudKit.bubble(
@@ -114,11 +114,12 @@ function HudGoal.mount(root: Frame, playerGui: PlayerGui, scope: Scope.Scope): D
 		local portrait = view.X < view.Y
 		local compact = view.Y < 600
 		local width = math.round(
-			math.clamp(view.X * (if portrait then 0.86 elseif compact then 0.42 else 0.3), 260, 600)
+			math.clamp(view.X * (if portrait then 0.86 elseif compact then 0.4 else 0.27), 260, 560)
 		)
 		banner.Size = UDim2.fromOffset(width, math.round(width / 5.6))
 		banner.Position =
-			UDim2.fromScale(0.5, if portrait then 0.17 elseif compact then 0.27 else 0.235)
+			-- Directly under the prestige progress bar; the combo meter sits below it.
+			UDim2.fromScale(0.5, if portrait then 0.11 elseif compact then 0.185 else 0.145)
 		banner.Visible = visible()
 	end
 	scope.add(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit))

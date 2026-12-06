@@ -106,13 +106,23 @@ function HudHint.mount(root: Frame, playerGui: PlayerGui, scope: Scope.Scope)
 	local function render()
 		local view = root.AbsoluteSize
 		local compact = view.Y < 600 or view.X < view.Y
-		local visible = not dismissed and not menuOpen and not compact
+		local visible = not dismissed
+			and not menuOpen
+			and not compact
+			and playerGui:GetAttribute("PlayerListOpen") ~= true
 		card.Visible = visible
 		local width, height = HudHint.size(view)
 		local edge = 10
 		card.Size = UDim2.fromOffset(width, height)
 		card.Position = UDim2.new(1, -edge, 0, HudHint.TOP)
-		playerGui:SetAttribute("TopRightInset", if visible then width + edge + 6 else 0)
+		local listInset = playerGui:GetAttribute("PlayerListInset")
+		playerGui:SetAttribute(
+			"TopRightInset",
+			math.max(
+				if visible then width + edge + 6 else 0,
+				if typeof(listInset) == "number" then listInset else 0
+			)
+		)
 	end
 	local function show(next: number)
 		index = next
@@ -127,6 +137,8 @@ function HudHint.mount(root: Frame, playerGui: PlayerGui, scope: Scope.Scope)
 		render()
 	end)
 	scope.add(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(render))
+	scope.add(playerGui:GetAttributeChangedSignal("PlayerListOpen"):Connect(render))
+	scope.add(playerGui:GetAttributeChangedSignal("PlayerListInset"):Connect(render))
 	scope.add(Navigation.changed:Connect(function(page)
 		menuOpen = page ~= nil
 		render()
