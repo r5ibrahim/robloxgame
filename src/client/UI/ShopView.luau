@@ -13,6 +13,7 @@ local Cards = require(script.Parent.ShopCards)
 local Chrome = require(script.Parent.ShopChrome)
 local Dialogs = require(script.Parent.ShopDialogs)
 local Catalog = require(script.Parent.ShopCatalog)
+local Codes = require(script.Parent.ShopCodes)
 local Budget = require(script.Parent.WorldGuiBudget)
 local Scope = require(script.Parent.Scope)
 local Theme = require(script.Parent.Theme)
@@ -240,16 +241,21 @@ local function mount(parent: Frame, close: () -> ())
 		local tab = tabs[nextPage]
 		if not tab then
 			local paints: { Paint } = {}
-			local scroll, featured, fitTab = Catalog.build(
-				content,
-				nextPage,
-				function(key, draw, robuxOnly)
-					table.insert(paints, { key = key, draw = draw, robuxOnly = robuxOnly })
-				end,
-				checkout,
-				details
-			)
-			tab = { scroll = scroll, featured = featured, fit = fitTab, paints = paints }
+			if nextPage == "Codes" then
+				local scroll, _, fitTab = Codes.build(content)
+				tab = { scroll = scroll, featured = nil, fit = fitTab, paints = paints }
+			else
+				local scroll, featured, fitTab = Catalog.build(
+					content,
+					nextPage,
+					function(key, draw, robuxOnly)
+						table.insert(paints, { key = key, draw = draw, robuxOnly = robuxOnly })
+					end,
+					checkout,
+					details
+				)
+				tab = { scroll = scroll, featured = featured, fit = fitTab, paints = paints }
+			end
 			tabs[nextPage] = tab
 		end
 		page, activeTab = nextPage, tab

@@ -60,6 +60,8 @@ export type EventName =
 	| "TokenPurchase" -- (offerKey: string) spend Star Tokens on an in-game boost
 	| "PinCurrency" -- (currencyId: string, pinned: boolean)
 	| "AchievementsChanged" -- server -> client ({ [id]: level }) after a level-up
+	| "RedeemCode" -- (code: string) Shop codes tab; server validates and grants
+	| "CodeResult" -- server -> client ({ ok: boolean, text: string })
 
 local NAMES: { EventName } = {
 	"StateSnapshot",
@@ -109,6 +111,8 @@ local NAMES: { EventName } = {
 	"TokenPurchase",
 	"PinCurrency",
 	"AchievementsChanged",
+	"RedeemCode",
+	"CodeResult",
 }
 
 local FOLDER_NAME = "Net"

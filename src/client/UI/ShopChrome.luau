@@ -5,7 +5,7 @@ local Art = require(script.Parent.ShopArt)
 
 local Chrome = {}
 
-export type Page = "Featured" | "Game Passes" | "Boosts" | "Progress Skips" | "Tokens"
+export type Page = "Featured" | "Game Passes" | "Boosts" | "Progress Skips" | "Tokens" | "Codes"
 export type Controls = {
 	wallet: Frame,
 	amount: TextLabel,
@@ -19,6 +19,7 @@ local pages: { { key: Page, tint: Color3, width: number } } = {
 	{ key = "Boosts", tint = Color3.fromRGB(41, 202, 228), width = 111 },
 	{ key = "Progress Skips", tint = Color3.fromRGB(224, 77, 164), width = 184 },
 	{ key = "Tokens", tint = Color3.fromRGB(234, 172, 67), width = 111 },
+	{ key = "Codes", tint = Color3.fromRGB(110, 230, 120), width = 100 },
 }
 
 function Chrome.new(
@@ -219,7 +220,7 @@ function Chrome.new(
 			nav.Position = UDim2.fromOffset(edge, headerHeight + tabMargin)
 			nav.Size = UDim2.new(1, -edge * 2, 0, tabHeight)
 			row.Padding = UDim.new(0, if compact then 4 else 9)
-			local factor = math.min(1, (width - edge * 2 - 36) / 697)
+			local factor = math.min(1, (width - edge * 2 - 45) / 797)
 			for _, def in pages do
 				tabs[def.key].button.Size =
 					UDim2.fromOffset(math.max(36, math.floor(def.width * factor)), tabHeight)

@@ -126,6 +126,7 @@ local Config = {
 	-- phase 9
 	RuneAltars = require(script.RuneAltars),
 	Rebirth = require(script.Rebirth),
+	Codes = require(script.Codes),
 }
 
 export type Config = typeof(Config)

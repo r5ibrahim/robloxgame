@@ -24,6 +24,7 @@ for _, name in
 	{
 		"Achievements",
 		"Classes",
+		"Codes",
 		"Currencies",
 		"EssenceTiers",
 		"Fields",
@@ -61,6 +62,7 @@ local stats = load("Stats", scriptTree) :: typeof(require("../src/shared/Stats")
 sharedTree.Stats = stats
 local formulas = load("Formulas", scriptTree) :: typeof(require("../src/shared/Formulas"))
 sharedTree.Formulas = formulas
+local codeRedeem = load("CodeRedeem", { Parent = { Types = Types, Config = configTree } }) :: typeof(require("../src/shared/CodeRedeem"))
 local goalTracker = load("GoalTracker", scriptTree) :: typeof(require("../src/shared/GoalTracker"))
 
 return {
@@ -70,6 +72,7 @@ return {
 	BigNum = bigNum,
 	Formulas = formulas,
 	GoalTracker = goalTracker,
+	CodeRedeem = codeRedeem,
 	Stats = stats,
 	TitleRanks = sharedTree.TitleRanks :: typeof(require("../src/shared/TitleRanks")),
 	ReceiptHistory = sharedTree.ReceiptHistory :: typeof(require("../src/shared/ReceiptHistory")),

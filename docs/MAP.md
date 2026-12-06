@@ -11,7 +11,7 @@ Rules: AGENTS.md. Searches skip generated mesh data via `.ignore` - never open f
 | Economy | `EconomyService` (upgrade buys, ascend), `Rebirth`, `EssenceService` (field drops/pickup), `ProgressService` |
 | Runes / titles | `RuneService`, `RuneSampling`, `TitleService`; client `UI/Runes*`, `UI/RollSession`, `UI/TitleReveal`, `UI/Titles*` |
 | Floor activities | `EnergyService`, `GalaxyFeeding`, `StarService`, `MoonService` + `shared/LunarMining`, `CometService`, `NebulaService`, `SolarService`, `VoidService`, `ConstellationService`, `TreeService` |
-| Shop / money | `ShopService`, `ShopPasses`, `ShopEligibility`, `shared/ReceiptHistory`; client `UI/Shop*` |
+| Shop / money | `ShopService`, `ShopPasses`, `ShopEligibility`, `shared/ReceiptHistory`; codes `CodeService` + `shared/CodeRedeem` + `Config/Codes`; client `UI/Shop*` (`ShopCodes` tab) |
 | Leaderboards / admin | `Leaderboards`, `shared/GlobalLeaderboard`, `AdminService` (/resetstats); dev-only `DevService`, `DevChat` |
 | Travel | `TeleportService`, `FloorLift`; client `UI/TeleportView` |
 | World build | `server/Systems/WorldBuilder` -> `server/World/*` (one file per zone: PaleHollow, RuneSanctum, AuraShrine, TwilightField, StormSpire, StarfallIsle, LunarCrater, CometReach, Rift, AstralField, SolarArray, NebulaDrift, VoidSingularity, ConstellationPeak; layout in `Layout*`, `FloorTwoLayout`, `MountainRoutes`; audits `MapAudit`, `Budget`) |
