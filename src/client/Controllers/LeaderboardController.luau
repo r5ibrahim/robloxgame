@@ -39,6 +39,7 @@ local function watch(player: Player, localPlayer: Player, changed: () -> ()): Pe
 			classId = player:GetAttribute("Class"),
 			essence = "-",
 			ascensions = nil,
+			playtime = nil,
 			isLocal = player == localPlayer,
 		},
 		playerSignals = {},
@@ -55,10 +56,15 @@ local function watch(player: Player, localPlayer: Player, changed: () -> ()): Pe
 		local ascensions = if ascensionsChild and ascensionsChild:IsA("IntValue")
 			then ascensionsChild
 			else nil
+		local playtimeChild = folder and folder:FindFirstChild("Playtime")
+		local playtime = if playtimeChild and playtimeChild:IsA("IntValue")
+			then playtimeChild
+			else nil
 		local function read()
 			-- StateService publishes BigNum.format() as a string, including values above 1e308.
 			peer.entry.essence = if essence then essence.Value else "-"
 			peer.entry.ascensions = if ascensions then ascensions.Value else nil
+			peer.entry.playtime = if playtime then playtime.Value else nil
 			changed()
 		end
 		if folder then
@@ -72,6 +78,12 @@ local function watch(player: Player, localPlayer: Player, changed: () -> ()): Pe
 			table.insert(
 				peer.statsSignals,
 				ascensions:GetPropertyChangedSignal("Value"):Connect(read)
+			)
+		end
+		if playtime then
+			table.insert(
+				peer.statsSignals,
+				playtime:GetPropertyChangedSignal("Value"):Connect(read)
 			)
 		end
 		read()
@@ -113,8 +125,10 @@ function Leaderboard.start()
 	panel.AnchorPoint = Vector2.new(0, 0)
 	local chrome = Gui.frame(panel, "Rows", UDim2.fromScale(1, 1))
 	Gui.panelFace(chrome, ACCENT)
+	chrome.BackgroundTransparency = Rows.FADE
 	local columns = Gui.frame(chrome, "Columns", UDim2.fromScale(1, 1))
 	Gui.panelFace(columns, ACCENT)
+	columns.BackgroundTransparency = Rows.FADE
 	local ascensionsHeading = Rows.headings(columns)
 	local rows: { { root: Frame, draw: (Rows.Entry?) -> () } } = {}
 	for index = 1, PAGE_SIZE do
@@ -122,7 +136,7 @@ function Leaderboard.start()
 		rows[index] = { root = frame, draw = draw }
 	end
 
-	-- Starts collapsed on the left side so it does not cover the HUD; Tab or a click opens it.
+	-- Starts collapsed (a button on the left); Tab or a click opens it at the top right.
 	local expanded = false
 	local compact = false
 	local page, pages = 1, 1
@@ -195,8 +209,8 @@ function Leaderboard.start()
 		local view = root.AbsoluteSize
 		local width = math.round(
 			math.min(
-				if compact then 250 else 400,
-				view.X * (if view.X < view.Y then 0.80 elseif compact then 0.32 else 0.31)
+				if compact then 280 else 480,
+				view.X * (if view.X < view.Y then 0.86 elseif compact then 0.36 else 0.34)
 			)
 		)
 		local headerHeight = if compact then 38 else 42
@@ -207,7 +221,11 @@ function Leaderboard.start()
 			then width
 			else math.min(width, if compact then 120 else 156)
 		panel.Size = UDim2.fromOffset(width, headerHeight)
-		panel.Position = UDim2.new(0, edge, if view.X < view.Y then 0.2 else 0.27, 0)
+		-- Collapsed: a small button on the left. Open (button or Tab): top right, over the HUD.
+		panel.AnchorPoint = if expanded then Vector2.new(1, 0) else Vector2.zero
+		panel.Position = if expanded
+			then UDim2.new(1, -edge, 0, edge)
+			else UDim2.new(0, edge, if view.X < view.Y then 0.2 else 0.27, 0)
 		toggle.root.Position = UDim2.fromOffset(0, 0)
 		toggle.root.Size = UDim2.fromOffset(toggleWidth, headerHeight)
 		if suppressed or not expanded then

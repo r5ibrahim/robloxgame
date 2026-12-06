@@ -11,10 +11,24 @@ export type Entry = {
 	classId: unknown,
 	essence: string,
 	ascensions: number?,
+	playtime: number?, -- whole minutes
 	isLocal: boolean,
 }
 
+local function playtimeText(minutes: number?): string
+	if not minutes then
+		return "-"
+	elseif minutes < 60 then
+		return string.format("%dm", minutes)
+	elseif minutes < 24 * 60 then
+		return string.format("%dh %dm", minutes // 60, minutes % 60)
+	end
+	return string.format("%dd %dh", minutes // (24 * 60), (minutes // 60) % 24)
+end
+
 local LeaderboardRows = {}
+-- Panels stay coloured but let the world show through.
+LeaderboardRows.FADE = 0.35
 
 local function text(
 	parent: Frame,
@@ -33,9 +47,10 @@ local function text(
 end
 
 function LeaderboardRows.headings(parent: Frame): TextLabel
-	text(parent, "PLAYER", 0.12, 0.37, Enum.TextXAlignment.Left, 16)
-	text(parent, "ESSENCE", 0.51, 0.22, Enum.TextXAlignment.Right, 16)
-	return text(parent, "ASCENSIONS", 0.75, 0.222, Enum.TextXAlignment.Right, 16)
+	text(parent, "PLAYER", 0.12, 0.29, Enum.TextXAlignment.Left, 16)
+	text(parent, "ESSENCE", 0.42, 0.18, Enum.TextXAlignment.Right, 16)
+	text(parent, "PLAYTIME", 0.8, 0.18, Enum.TextXAlignment.Right, 16)
+	return text(parent, "ASCENSIONS", 0.61, 0.18, Enum.TextXAlignment.Right, 16)
 end
 
 function LeaderboardRows.new(parent: Frame, order: number): (Frame, (Entry?) -> ())
@@ -43,12 +58,14 @@ function LeaderboardRows.new(parent: Frame, order: number): (Frame, (Entry?) -> 
 	root.LayoutOrder = order
 	root.Visible = false
 	local fill, stroke = Gui.panelFace(root, Theme.line)
+	root.BackgroundTransparency = LeaderboardRows.FADE
 	local iconSlot =
 		Gui.frame(root, "ClassIcon", UDim2.fromScale(0.092, 0.78), UDim2.fromScale(0.018, 0.11))
-	local name = text(root, "", 0.12, 0.38, Enum.TextXAlignment.Left, 19)
+	local name = text(root, "", 0.12, 0.29, Enum.TextXAlignment.Left, 19)
 	name.TextTruncate = Enum.TextTruncate.AtEnd
-	local essence = text(root, "-", 0.51, 0.22, Enum.TextXAlignment.Right, 19)
-	local ascensions = text(root, "-", 0.75, 0.222, Enum.TextXAlignment.Right, 19)
+	local essence = text(root, "-", 0.42, 0.18, Enum.TextXAlignment.Right, 19)
+	local ascensions = text(root, "-", 0.61, 0.18, Enum.TextXAlignment.Right, 19)
+	local playtime = text(root, "-", 0.8, 0.18, Enum.TextXAlignment.Right, 19)
 	local marker =
 		Gui.frame(root, "LocalHighlight", UDim2.new(0, 3, 0.64, 0), UDim2.fromScale(0.009, 0.18))
 	marker.BackgroundTransparency = 0
@@ -63,6 +80,7 @@ function LeaderboardRows.new(parent: Frame, order: number): (Frame, (Entry?) -> 
 			name.Text = entry.name .. (if entry.isLocal then " (YOU)" else "")
 			essence.Text = entry.essence
 			ascensions.Text = if entry.ascensions then tostring(entry.ascensions) else "-"
+			playtime.Text = playtimeText(entry.playtime)
 			local class = ClassStyle.get(entry.classId)
 			local changedClass = classId ~= class.id
 			if changedClass then

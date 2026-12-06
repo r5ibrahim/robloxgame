@@ -25,6 +25,7 @@ type Profile = {
 	essenceDisplay: StringValue,
 	ascensionsDisplay: IntValue,
 	rebirthsDisplay: IntValue,
+	playTimeDisplay: IntValue, -- whole minutes, for the player list
 	leaderstats: Folder,
 	offlineAward: Types.BigNum?,
 }
@@ -106,6 +107,10 @@ local function accruePlayTime(profile: Profile, now: number)
 	if elapsed > 0 then
 		profile.playTimeAt += elapsed
 		profile.data.playTime += elapsed
+		local minutes = profile.data.playTime // 60
+		if profile.playTimeDisplay.Value ~= minutes then
+			profile.playTimeDisplay.Value = minutes
+		end
 		local timestamp = os.time()
 		local counters = profile.data.counters
 		Leaderboards.accrue(counters, elapsed, timestamp)
@@ -160,6 +165,10 @@ local function attach(player: Player, data: Types.ProfileData)
 	local rebirths = Instance.new("IntValue")
 	rebirths.Name = "Rebirths"
 	rebirths.Parent = folder
+	local playTime = Instance.new("IntValue")
+	playTime.Name = "Playtime"
+	playTime.Value = data.playTime // 60
+	playTime.Parent = folder
 	local profile: Profile = {
 		data = data,
 		stats = stats,
@@ -171,6 +180,7 @@ local function attach(player: Player, data: Types.ProfileData)
 		essenceDisplay = essence,
 		ascensionsDisplay = ascensions,
 		rebirthsDisplay = rebirths,
+		playTimeDisplay = playTime,
 		leaderstats = folder,
 		offlineAward = award,
 	}
