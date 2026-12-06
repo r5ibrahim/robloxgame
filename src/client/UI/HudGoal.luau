@@ -15,6 +15,7 @@ local Style = require(script.Parent.Kit.Style)
 local Theme = require(script.Parent.Theme)
 
 local HudGoal = {}
+local TOP = 62 -- clears Roblox's top-left menu buttons (this ScreenGui ignores the top bar)
 type Draw = (Types.ClientState) -> ()
 
 -- Opens the menu a goal points at (GoalTracker route keys).
@@ -55,9 +56,8 @@ local looks: { [string]: Look } = {
 }
 
 function HudGoal.mount(root: Frame, playerGui: PlayerGui, scope: Scope.Scope): Draw
-	local banner = Style.button(root, UDim2.fromOffset(0, 0), UDim2.fromScale(0.5, 0.145))
+	local banner = Style.button(root, UDim2.fromOffset(0, 0), UDim2.fromOffset(10, TOP))
 	banner.Name = "GoalBanner"
-	banner.AnchorPoint = Vector2.new(0.5, 0)
 	local _, rim = HudKit.bubble(
 		banner,
 		{ Color3.fromRGB(62, 34, 132), Color3.fromRGB(38, 20, 86) },
@@ -114,12 +114,15 @@ function HudGoal.mount(root: Frame, playerGui: PlayerGui, scope: Scope.Scope): D
 		local portrait = view.X < view.Y
 		local compact = view.Y < 600
 		local width = math.round(
-			math.clamp(view.X * (if portrait then 0.86 elseif compact then 0.4 else 0.27), 260, 560)
+			math.clamp(
+				view.X * (if portrait then 0.86 elseif compact then 0.36 else 0.24),
+				240,
+				480
+			)
 		)
 		banner.Size = UDim2.fromOffset(width, math.round(width / 5.6))
-		banner.Position =
-			-- Directly under the prestige progress bar; the combo meter sits below it.
-			UDim2.fromScale(0.5, if portrait then 0.11 elseif compact then 0.185 else 0.145)
+		-- Top left (below Roblox's top bar buttons), where the HUD is empty.
+		banner.Position = UDim2.fromOffset(10, if portrait then TOP + 40 else TOP)
 		banner.Visible = visible()
 	end
 	scope.add(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit))

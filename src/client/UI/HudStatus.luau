@@ -57,8 +57,7 @@ function HudStatus.progress(root: Frame, fill: Frame, player: Player): Draw
 		stroke = 2.4,
 	})
 	sub.ZIndex = bar.ZIndex + 2
-	-- Below the goal banner / guide card that sits under the bar.
-	local combo = Gui.frame(area, "ComboDisplay", UDim2.fromScale(1, 0.8), UDim2.fromScale(0, 1.12))
+	local combo = Gui.frame(area, "ComboDisplay", UDim2.fromScale(1, 0.8), UDim2.fromScale(0, 0.62))
 	ComboMeter.new(combo, player)
 	local scope = Scope.new(area)
 	local menuOpen = false

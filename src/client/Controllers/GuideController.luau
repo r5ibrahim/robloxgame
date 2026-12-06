@@ -101,9 +101,9 @@ local function currentStep(data: Types.PlayerData): number?
 end
 
 local function buildCard(root: Frame, close: () -> ())
-	local card =
-		Gui.frame(root, "GuideCard", UDim2.fromScale(0.3, 0.1), UDim2.fromScale(0.5, 0.145))
-	card.AnchorPoint = Vector2.new(0.5, 0)
+	local card = Gui.frame(root, "GuideCard", UDim2.fromScale(0.26, 0.1), UDim2.fromOffset(10, 10))
+	-- Top left, where the HUD is empty.
+	card.AnchorPoint = Vector2.new(0, 0)
 	card.BackgroundColor3 = INK
 	card.BackgroundTransparency = 0.12
 	Gui.aspect(card, 4.6)
@@ -257,11 +257,11 @@ function Guide.start()
 					string.format("STEP %d/%d  ·  %s", index, #steps, string.upper(step.title))
 				body.Text = step.text
 				-- Pop the card on each new step.
-				card.Position = UDim2.fromScale(0.5, 0.11)
+				card.Position = UDim2.fromOffset(-40, 10)
 				TweenService:Create(
 					card,
 					TweenInfo.new(0.45, Enum.EasingStyle.Back),
-					{ Position = UDim2.fromScale(0.5, 0.145) }
+					{ Position = UDim2.fromOffset(10, 10) }
 				):Play()
 			end
 		end
