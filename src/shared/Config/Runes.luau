@@ -59,7 +59,7 @@ rune(
 	"frost",
 	"Frost Rune",
 	350,
-	{ mult("essenceMult", 0.14, 2.62), add("collectRange", 0.35, 4) }
+	{ mult("essenceMult", 0.14, 2.62), add("collectRange", 0.175, 2) }
 )
 rune(
 	"starter",

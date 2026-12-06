@@ -255,7 +255,7 @@ constellation("con_atlas",   "Star Atlas",     "starlightMult", 1.4,  8, light(5
 constellation("con_pointer", "Polar Pointer",  "starlightMult", 1.3,  6, light(12, 1.8))
 constellation("con_trace",   "Bright Trace",   "starlightMult", 1.35, 6, light(16, 1.9))
 constellation("con_scope",   "Sky Scope",      "starlightMult", 1.45, 6, light(35, 2.0))
-constellation("con_compass", "Star Compass",   "collectRange",  0.5,  5, light(45, 2.0), nil, "synergy")
+constellation("con_compass", "Star Compass",   "collectRange",  0.25, 5, light(45, 2.0), nil, "synergy")
 constellation("con_path",    "Orbital Path",   "starCapacity",  5,    6, light(55, 2.1), nil, "synergy")
 constellation("con_map",     "Astral Map",     "starlightMult", 1.5,  5, light(130, 2.1))
 constellation("con_bear",    "Great Bear",     "stardustMult",  1.4,  5, light(170, 2.2), nil, "synergy")

@@ -46,8 +46,10 @@ local Config = {
 	BASE_SPAWN_AMOUNT = 1,
 	BASE_FIELD_CAPACITY = 25,
 	MAX_FIELD_CAPACITY = 400, -- hard cap for performance
-	BASE_COLLECT_RANGE = 8, -- studs
-	MAX_COLLECT_RANGE = 22, -- studs from upgrades/runes/trees; Wide Collect pass multiplies after
+	-- Collect circle (studs). Halved on 2026-12-06 so the maxed circle is half its old size;
+	-- every range source (upgrades, rune, tree node) was halved with it.
+	BASE_COLLECT_RANGE = 4, -- studs
+	MAX_COLLECT_RANGE = 11, -- studs from upgrades/runes/trees; Wide Collect pass multiplies after
 	BASE_WALK_SPEED = 18,
 	COLLECT_RANGE_TOLERANCE = 6, -- extra studs the server allows for latency
 	MAGNET_BASE_INTERVAL = 5, -- seconds at magnet level 1

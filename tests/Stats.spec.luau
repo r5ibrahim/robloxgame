@@ -221,7 +221,7 @@ assert(
 	"Field capacity should include its upgrade"
 )
 assert(
-	combined.collectRange == C.BASE_COLLECT_RANGE + 5,
+	combined.collectRange == C.BASE_COLLECT_RANGE + 2.5,
 	"Collect range should include both upgrade boards"
 )
 assert(combined.walkSpeed == C.BASE_WALK_SPEED + 6, "Walk speed should include its upgrade")
