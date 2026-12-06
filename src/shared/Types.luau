@@ -388,6 +388,7 @@ export type EssenceSpawn = {
 	field: string,
 	position: Vector3,
 	tier: number,
+	rarity: number?, -- Config.EssenceRarities index; nil = Common
 }
 
 export type UpgradeBuyAmount = "one" | "max"

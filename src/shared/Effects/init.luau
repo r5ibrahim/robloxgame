@@ -1,6 +1,7 @@
 --!strict
 return {
 	Essence = require(script.Essence),
+	EssenceRarity = require(script.EssenceRarity),
 	Aura = require(script.Aura),
 	Burst = require(script.Burst),
 	Screen = require(script.Screen),

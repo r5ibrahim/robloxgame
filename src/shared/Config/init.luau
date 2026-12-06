@@ -47,6 +47,7 @@ local Config = {
 	BASE_FIELD_CAPACITY = 25,
 	MAX_FIELD_CAPACITY = 400, -- hard cap for performance
 	BASE_COLLECT_RANGE = 8, -- studs
+	MAX_COLLECT_RANGE = 22, -- studs from upgrades/runes/trees; Wide Collect pass multiplies after
 	BASE_WALK_SPEED = 18,
 	COLLECT_RANGE_TOLERANCE = 6, -- extra studs the server allows for latency
 	MAGNET_BASE_INTERVAL = 5, -- seconds at magnet level 1

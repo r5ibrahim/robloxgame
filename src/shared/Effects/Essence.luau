@@ -171,6 +171,11 @@ function Essence.create(tier: number): Model
 	return model
 end
 
+function Essence.core(model: Model): BasePart?
+	local v = visuals[model]
+	return if v then v.core else nil
+end
+
 function Essence.setDetail(model: Model, level: "high" | "low")
 	local v = visuals[model]
 	if not v or v.collecting then

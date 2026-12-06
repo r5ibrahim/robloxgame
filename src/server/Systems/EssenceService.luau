@@ -7,6 +7,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 local BigNum = require(Shared.Util.BigNum)
 local Config = require(Shared.Config)
+local EssenceRarities = require(Shared.Config.EssenceRarities)
 local Net = require(Shared.Net)
 local Types = require(Shared.Types)
 
@@ -240,6 +241,7 @@ local function spawnDrops(
 			field = field.definition.id,
 			position = hit.Position + Vector3.yAxis * GROUND_CLEARANCE,
 			tier = stats.essenceTier,
+			rarity = EssenceRarities.pick(rng:NextNumber()),
 		}
 		drops.items[item.id] = item
 		table.insert(batch, item)
@@ -269,9 +271,11 @@ local function award(
 	local units = 0
 	-- Apply each drop's own tier of the combo bonus so batching cannot change the payout.
 	for _, id in ids do
+		local item = drops.items[id]
 		drops.items[id] = nil
 		drops.combo += 1
-		units += math.min(
+		local rarity = EssenceRarities.get(item and item.rarity)
+		units += rarity.valueMult * math.min(
 			Config.COMBO_MAX_MULT,
 			1 + Config.COMBO_MULT_PER_LOG * math.log10(1 + drops.combo)
 		)

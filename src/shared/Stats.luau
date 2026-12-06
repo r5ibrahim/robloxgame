@@ -202,6 +202,8 @@ function Stats.compute(data: Types.PlayerData, timestamp: number?): Types.Derive
 	local lateLimit = Config.LATE_ESSENCE_STACKING_LIMIT
 	values.essenceMult = taperMultiplier(values.essenceMult, lateLimit.knee, lateLimit.exponent)
 
+	-- Earned range is capped so upgrades never cover a whole field; paid perks apply on top.
+	values.collectRange = math.min(values.collectRange, Config.MAX_COLLECT_RANGE)
 	local owned = ownedByProfile[data]
 	if owned then
 		for _, pass in Shop.Passes do

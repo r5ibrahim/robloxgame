@@ -7,6 +7,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage.Shared
 local Effects = require(Shared.Effects)
+local EssenceRarities = require(Shared.Config.EssenceRarities)
 local Net = require(Shared.Net)
 local Types = require(Shared.Types)
 
@@ -79,6 +80,11 @@ local function createVisual(
 	local model = Effects.Essence.create(spawn.tier)
 	local lowDetail = useLowDetail(spawn.position, reduced)
 	Effects.Essence.setDetail(model, if lowDetail then "low" else "high")
+	model:ScaleTo(model:GetScale() * EssenceRarities.get(spawn.rarity).scale)
+	local core = Effects.Essence.core(model)
+	if core then
+		Effects.EssenceRarity.decorate(core, spawn.rarity, reduced)
+	end
 	local visual: Visual = {
 		model = model,
 		parts = {},
@@ -178,6 +184,12 @@ function EssenceController.start()
 			drops[id] = nil
 			if drop and drop.visual then
 				if drop.retryAt == 0 then
+					Effects.EssenceRarity.celebrate(
+						folder,
+						drop.spawn.position,
+						drop.spawn.rarity,
+						reduced
+					)
 					Effects.Essence.collect(drop.visual.model, root)
 				else
 					drop.visual.model:Destroy()
@@ -234,6 +246,12 @@ function EssenceController.start()
 				drop.visual = nil
 				drop.flight = visual.model
 				drop.retryAt = QUEUED
+				Effects.EssenceRarity.celebrate(
+					folder,
+					drop.spawn.position,
+					drop.spawn.rarity,
+					reduced
+				)
 				Effects.Essence.collect(visual.model, root)
 			else
 				moveVisual(drop, visual, now, reduced, moveParts, movePoses)
