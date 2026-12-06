@@ -8,6 +8,7 @@ local Workspace = game:GetService("Workspace")
 local Shared = ReplicatedStorage.Shared
 local Effects = require(Shared.Effects)
 local EssenceRarities = require(Shared.Config.EssenceRarities)
+local Sfx = require(script.Parent.Parent.UI.Sfx)
 local Net = require(Shared.Net)
 local Types = require(Shared.Types)
 
@@ -131,6 +132,14 @@ local function moveVisual(
 	end
 end
 
+local rareSounds = { "rareShiny", "rareRadiant", "rareMythic" }
+local function rareSound(rarity: number?)
+	local name = if rarity and rarity > 1 then rareSounds[rarity - 1] else nil
+	if name then
+		Sfx.play(name)
+	end
+end
+
 function EssenceController.init() end
 
 function EssenceController.start()
@@ -190,6 +199,7 @@ function EssenceController.start()
 						drop.spawn.rarity,
 						reduced
 					)
+					rareSound(drop.spawn.rarity)
 					Effects.Essence.collect(drop.visual.model, root)
 				else
 					drop.visual.model:Destroy()
@@ -252,6 +262,7 @@ function EssenceController.start()
 					drop.spawn.rarity,
 					reduced
 				)
+				rareSound(drop.spawn.rarity)
 				Effects.Essence.collect(visual.model, root)
 			else
 				moveVisual(drop, visual, now, reduced, moveParts, movePoses)

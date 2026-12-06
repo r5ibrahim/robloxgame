@@ -15,6 +15,7 @@ local StateController = require(script.Parent.StateController)
 local UI = script.Parent.Parent.UI
 local Gui = require(UI.Components.Gui)
 local Scope = require(UI.Scope)
+local Sfx = require(UI.Sfx)
 local WorldContext = require(UI.WorldContext)
 
 type Step = {
@@ -243,6 +244,9 @@ function Guide.start()
 
 		screen.Enabled = step ~= nil
 		if index ~= shown then
+			if shown ~= nil and (index == nil or index > shown) and not dismissed then
+				Sfx.play("success")
+			end
 			shown = index
 			if step and index and state then
 				header.Text =
