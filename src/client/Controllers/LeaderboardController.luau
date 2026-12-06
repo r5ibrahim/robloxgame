@@ -120,6 +120,8 @@ function Leaderboard.start()
 	local playerGui = player:WaitForChild("PlayerGui") :: PlayerGui
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 	local screen, root = Gui.screen(playerGui, "EssenceLeaderboard", 12)
+	-- Same insets as the HUD so the PLAYERS button lines up above the hint.
+	screen.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets
 	local scope = Scope.new(screen)
 	local panel = Gui.frame(root, "Leaderboard", UDim2.fromOffset(0, 0))
 	panel.AnchorPoint = Vector2.new(0, 0)
@@ -136,7 +138,7 @@ function Leaderboard.start()
 		rows[index] = { root = frame, draw = draw }
 	end
 
-	-- Starts collapsed (a button on the left); Tab or a click opens it at the top right.
+	-- Starts collapsed (a button at the top right); Tab or a click opens the full list.
 	local expanded = false
 	local compact = false
 	local page, pages = 1, 1
@@ -221,12 +223,10 @@ function Leaderboard.start()
 			then width
 			else math.min(width, if compact then 120 else 156)
 		panel.Size = UDim2.fromOffset(width, headerHeight)
-		-- Collapsed: a small button on the left. Open (button or Tab): top right, over the HUD.
-		panel.AnchorPoint = if expanded then Vector2.new(1, 0) else Vector2.zero
-		panel.Position = if expanded
-			then UDim2.new(1, -edge, 0, edge)
-			else UDim2.new(0, edge, if view.X < view.Y then 0.2 else 0.27, 0)
-		toggle.root.Position = UDim2.fromOffset(0, 0)
+		-- Top right, above the hint. Open (button or Tab) it drops down over the HUD.
+		panel.AnchorPoint = Vector2.new(1, 0)
+		panel.Position = UDim2.new(1, -edge, 0, edge)
+		toggle.root.Position = UDim2.fromOffset(width - toggleWidth, 0)
 		toggle.root.Size = UDim2.fromOffset(toggleWidth, headerHeight)
 		if suppressed or not expanded then
 			return

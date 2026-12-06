@@ -17,8 +17,10 @@ local Navigation = require(script.Parent.Navigation)
 local HudKit = require(script.Parent.HudKit)
 local Glyphs = require(script.Parent.Kit.Glyphs)
 local HudPassAd = require(script.Parent.HudPassAd)
+local HudHint = require(script.Parent.HudHint)
 
 local HudWallet = {}
+local VISIBLE_ROWS = 5
 local zero = BigNum.zero()
 local incomeWindow = 60
 local currencyZones: { [Types.CurrencyId]: Types.ZoneId } = {
@@ -37,7 +39,7 @@ type Render = (Types.ClientState) -> boolean
 type Row = { panel: Frame, set: (Types.BigNum, boolean) -> () }
 type Sample = { second: number, amount: Types.BigNum }
 
-local function makeRow(parent: Frame, def: Types.CurrencyDef): Row
+local function makeRow(parent: GuiObject, def: Types.CurrencyDef): Row
 	local essence = def.id == "essence"
 	local color = Kit.colors[def.id]
 	-- Just the icon and the amount over a dark strip that fades in from the left.
@@ -100,13 +102,28 @@ local function makeRow(parent: Frame, def: Types.CurrencyDef): Row
 end
 
 function HudWallet.mount(root: Frame, scope: Scope.Scope, player: Player): Render
-	local column = Gui.frame(root, "RightColumn", UDim2.fromOffset(0, 0))
-	column.AnchorPoint = Vector2.new(1, 0)
-	local adFrame = Gui.frame(column, "AdSlot", UDim2.fromScale(1, 0))
+	-- Pass ad sits under the hint; the currencies fill the middle third of the screen as a
+	-- scrolling list that shows up to VISIBLE_ROWS at once.
+	local adFrame = Gui.frame(root, "AdSlot", UDim2.fromOffset(0, 0))
+	adFrame.AnchorPoint = Vector2.new(1, 0)
 	local ad = HudPassAd.mount(adFrame, player, scope)
-	local wallet = Gui.frame(column, "CurrencyStack", UDim2.fromScale(1, 1))
+	local wallet = Instance.new("ScrollingFrame")
+	wallet.Name = "CurrencyStack"
+	wallet.AnchorPoint = Vector2.new(1, 0)
+	wallet.BackgroundTransparency = 1
+	wallet.BorderSizePixel = 0
+	wallet.CanvasSize = UDim2.new()
+	wallet.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	wallet.ScrollingDirection = Enum.ScrollingDirection.Y
+	wallet.ScrollBarThickness = 4
+	wallet.ScrollBarImageColor3 = HudKit.white
+	wallet.ScrollBarImageTransparency = 0.5
+	wallet.VerticalScrollBarInset = Enum.ScrollBarInset.ScrollBar
+	wallet.Parent = root
 	local layout = Gui.list(wallet, 0)
 	layout.VerticalAlignment = Enum.VerticalAlignment.Top
+	local inset = Instance.new("UIPadding")
+	inset.Parent = wallet
 	local rowHeight = 52
 	local function fit()
 		local view = root.AbsoluteSize
@@ -115,25 +132,32 @@ function HudWallet.mount(root: Frame, scope: Scope.Scope, player: Player): Rende
 		end
 		local portrait = view.X < view.Y
 		local compact = view.Y < 600
+		local edge = if compact then 6 else 12
 		local width = math.round(
 			math.clamp(view.X * (if portrait then 0.42 elseif compact then 0.2 else 0.15), 150, 320)
 		)
-		rowHeight = math.round(math.clamp(view.Y * (if compact then 0.075 else 0.052), 30, 60))
-		local gap = math.max(4, math.round(rowHeight * 0.14))
-		local adHeight = if ad.Visible and not compact then math.round(width * 0.72) else 0
-		local top = math.round(view.Y * (if portrait then 0.3 elseif compact then 0.04 else 0.125))
-		column.Position = UDim2.new(1, if compact then -6 else -12, 0, top)
-		column.Size = UDim2.fromOffset(width, view.Y - top - 8)
-		adFrame.Visible = adHeight > 0
-		adFrame.Size = UDim2.new(1, 0, 0, adHeight)
-		wallet.Position = UDim2.fromOffset(0, if adHeight > 0 then adHeight + gap * 2 else 0)
-		wallet.Size = UDim2.new(1, 0, 1, -(adHeight + gap * 2))
+		-- Middle third of the screen holds the list.
+		local band = math.round(view.Y / 3)
+		local gap = math.max(3, math.round(band * 0.02))
+		rowHeight = math.floor((band - gap * (VISIBLE_ROWS - 1)) / VISIBLE_ROWS)
+		wallet.Position = UDim2.new(1, -edge, 0, band)
+		wallet.Size = UDim2.fromOffset(width + rowHeight, band)
+		inset.PaddingLeft = UDim.new(0, rowHeight)
+		inset.PaddingRight = UDim.new(0, 6)
 		layout.Padding = UDim.new(0, gap)
 		for _, child in wallet:GetChildren() do
 			if child:IsA("Frame") then
 				child.Size = UDim2.new(1, 0, 0, rowHeight)
 			end
 		end
+		-- Ad between the hint (under the PLAYERS button) and the currency list.
+		local _, hintHeight = HudHint.size(view)
+		local hintBottom = HudHint.TOP + hintHeight
+		local adTop = hintBottom + 6
+		local adHeight = math.max(0, band - adTop - gap)
+		adFrame.Visible = ad.Visible and not compact and adHeight > 60
+		adFrame.Position = UDim2.new(1, -edge, 0, adTop)
+		adFrame.Size = UDim2.fromOffset(width, adHeight)
 	end
 	scope.add(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit))
 	scope.add(ad:GetPropertyChangedSignal("Visible"):Connect(fit))

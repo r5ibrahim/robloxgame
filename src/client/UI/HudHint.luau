@@ -13,6 +13,13 @@ local Style = require(script.Parent.Kit.Style)
 local Theme = require(script.Parent.Theme)
 
 local HudHint = {}
+-- The hint sits under the PLAYERS button at the top right.
+HudHint.TOP = 60
+
+function HudHint.size(view: Vector2): (number, number)
+	local width = math.round(math.clamp(view.X * 0.15, 210, 300))
+	return width, math.round(width * 0.36)
+end
 local ROTATE_SECONDS = 40
 
 local function rarity(index: number): EssenceRarities.Rarity
@@ -101,10 +108,10 @@ function HudHint.mount(root: Frame, playerGui: PlayerGui, scope: Scope.Scope)
 		local compact = view.Y < 600 or view.X < view.Y
 		local visible = not dismissed and not menuOpen and not compact
 		card.Visible = visible
-		local width = math.round(math.clamp(view.X * 0.15, 210, 300))
+		local width, height = HudHint.size(view)
 		local edge = 10
-		card.Size = UDim2.fromOffset(width, math.round(width * 0.36))
-		card.Position = UDim2.new(1, -edge, 0, edge)
+		card.Size = UDim2.fromOffset(width, height)
+		card.Position = UDim2.new(1, -edge, 0, HudHint.TOP)
 		playerGui:SetAttribute("TopRightInset", if visible then width + edge + 6 else 0)
 	end
 	local function show(next: number)

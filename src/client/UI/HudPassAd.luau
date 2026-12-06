@@ -22,6 +22,7 @@ local SPIN_BACK = TweenInfo.new(14, Enum.EasingStyle.Linear, Enum.EasingDirectio
 local PULSE = TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
 local SWAY = TweenInfo.new(1.3, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
 local ROBUX = utf8.char(0xE002)
+local preview = game:GetService("RunService"):IsStudio()
 
 local candidates: { Shop.Pass } = {}
 for _, pass in Shop.Passes do
@@ -98,7 +99,8 @@ function HudPassAd.mount(parent: GuiObject, player: Player, scope: Scope.Scope):
 	local function available(): { Shop.Pass }
 		local list: { Shop.Pass } = {}
 		for _, pass in candidates do
-			if player:GetAttribute("ShopPass_" .. pass.key) ~= true then
+			-- Studio shows every pass so the ad can be checked on accounts that own them all.
+			if preview or player:GetAttribute("ShopPass_" .. pass.key) ~= true then
 				table.insert(list, pass)
 			end
 		end
