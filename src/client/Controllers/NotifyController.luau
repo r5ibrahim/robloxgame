@@ -75,14 +75,15 @@ function Notify.start()
 	local announcementScreen, announcementRoot = Gui.screen(playerGui, "TitleAnnouncements", 110)
 	local announcementScope = Scope.new(announcementScreen)
 	local stack = Gui.frame(root, "ToastStack", UDim2.fromOffset(0, 0))
-	-- Top left, where the HUD is empty, so toasts never cover the middle of the screen.
-	stack.AnchorPoint = Vector2.new(0, 0)
+	stack.AnchorPoint = Vector2.new(1, 0)
 	stack.ClipsDescendants = true
 	local menuOpen = false
 	local function resize()
 		local view = root.AbsoluteSize
 		local portrait = view.X < view.Y
 		local compact = view.Y < 600
+		local inset = playerGui:GetAttribute("TopRightInset")
+		local beside = not portrait and typeof(inset) == "number" and inset or 0
 		local width = math.round(
 			math.min(
 				if compact then 216 else 336,
@@ -90,10 +91,15 @@ function Notify.start()
 			)
 		)
 		stack.Size = UDim2.fromOffset(width, if compact then 144 else 228)
-		local top = if portrait then 140 elseif compact then 6 else 10
-		stack.Position = UDim2.fromOffset(9, top)
+		local top = if portrait
+			then 140
+			elseif compact and beside > 0 then 63
+			elseif compact then 44
+			else 55
+		stack.Position = UDim2.new(1, -beside - 9, 0, top)
 	end
 	scope.add(root:GetPropertyChangedSignal("AbsoluteSize"):Connect(resize))
+	scope.add(playerGui:GetAttributeChangedSignal("TopRightInset"):Connect(resize))
 	scope.add(Navigation.changed:Connect(function(page)
 		menuOpen = page ~= nil
 		resize()
