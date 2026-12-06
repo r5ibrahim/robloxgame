@@ -146,6 +146,22 @@ local function mountDock(root: Frame, scope: Scope.Scope, screen: ScreenGui): Fr
 		dockButtons[index] = button
 		softenTile(button, page.accent)
 		if page.id == "shop" then
+			-- Red tile with a gold rim, like a shop sign.
+			local rim = button:FindFirstChildWhichIsA("UIStroke")
+			for _, stroke in button:GetChildren() do
+				if
+					stroke:IsA("UIStroke")
+					and stroke.BorderStrokePosition == Enum.BorderStrokePosition.Outer
+				then
+					rim = stroke
+				end
+			end
+			if rim then
+				rim.Color = Color3.fromRGB(255, 205, 60)
+				rim.Thickness = 4
+			end
+		end
+		if page.id == "shop" then
 			shopBadge = badge(button)
 		end
 		local ring = Gui.stroke(button, Color3.fromRGB(255, 255, 255), 1, 0.14)

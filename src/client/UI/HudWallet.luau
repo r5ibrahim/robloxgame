@@ -1,6 +1,7 @@
 --!strict
--- Right-side currency stack (value + coin icon per row, Essence gets a "+" shop button and a
--- "+X in Ns" income caption), with the game pass ad above it.
+-- Right-side currency stack: each row is just the currency icon and amount on a dark strip that
+-- fades in from the left. Essence gets a "+" shop button and a "+X in Ns" income caption. The
+-- game pass ad sits above it.
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Config = require(Shared.Config)
 local Net = require(Shared.Net)
@@ -14,6 +15,7 @@ local Kit = require(script.Parent.Kit)
 local Style = require(script.Parent.Kit.Style)
 local Navigation = require(script.Parent.Navigation)
 local HudKit = require(script.Parent.HudKit)
+local Glyphs = require(script.Parent.Kit.Glyphs)
 local HudPassAd = require(script.Parent.HudPassAd)
 
 local HudWallet = {}
@@ -38,38 +40,36 @@ type Sample = { second: number, amount: Types.BigNum }
 local function makeRow(parent: Frame, def: Types.CurrencyDef): Row
 	local essence = def.id == "essence"
 	local color = Kit.colors[def.id]
+	-- Just the icon and the amount over a dark strip that fades in from the left.
 	local panel = Gui.frame(parent, def.id, UDim2.new(1, 0, 0, 52))
-	HudKit.bubble(
-		panel,
-		{ color:Lerp(Style.white, 0.3), color, color:Lerp(HudKit.ink, 0.45) },
-		color:Lerp(Style.white, 0.6),
-		0.32
-	)
+	panel.BackgroundColor3 = HudKit.ink
+	panel.BackgroundTransparency = 0
+	HudKit.round(panel, 0.18)
+	local fade = Instance.new("UIGradient")
+	fade.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.35, 0.82),
+		NumberSequenceKeypoint.new(1, 0.38),
+	})
+	fade.Parent = panel
+	local edge = Gui.frame(panel, "Edge", UDim2.new(0.6, 0, 0, 2), UDim2.fromScale(1, 1))
+	edge.AnchorPoint = Vector2.new(1, 1)
+	edge.BackgroundColor3 = color
+	edge.BackgroundTransparency = 0
+	local edgeFade = Instance.new("UIGradient")
+	edgeFade.Transparency = NumberSequence.new(1, 0.2)
+	edgeFade.Parent = edge
 	panel.LayoutOrder = def.order
 	panel.Visible = false
-	HudKit.text(panel, def.name, UDim2.fromScale(0.6, 0.3), UDim2.fromScale(0.07, 0.05), {
-		align = Enum.TextXAlignment.Left,
-		colors = { Style.white, color:Lerp(Style.white, 0.65) },
-		max = 16,
-		stroke = 1.8,
-	})
-	local text = HudKit.text(panel, "", UDim2.fromScale(0.7, 0.62), UDim2.fromScale(0.07, 0.33), {
+	local text = HudKit.text(panel, "", UDim2.fromScale(0.74, 0.8), UDim2.fromScale(0.02, 0.1), {
 		align = Enum.TextXAlignment.Right,
-		colors = { Style.white, color:Lerp(Style.white, 0.55) },
-		max = 34,
-		stroke = 2.6,
+		colors = { Style.white, color:Lerp(Style.white, 0.35), color },
+		max = 40,
+		stroke = 3,
 	})
-	local coin = Gui.frame(panel, "Coin", UDim2.fromScale(0.84, 0.84), UDim2.fromScale(0.98, 0.5))
-	coin.AnchorPoint = Vector2.new(1, 0.5)
-	Gui.aspect(coin, 1)
-	HudKit.bubble(
-		coin,
-		{ Style.white, color:Lerp(Style.white, 0.45) },
-		color:Lerp(HudKit.ink, 0.3),
-		0.5,
-		135
-	)
-	HudKit.glyph(coin, def.id, 0.7, color:Lerp(Style.black, 0.2))
+	local icon =
+		Glyphs.draw(panel, def.id, UDim2.fromScale(1, 1), UDim2.fromScale(0.99, 0.5), color)
+	icon.AnchorPoint = Vector2.new(1, 0.5)
 	if essence then
 		local plus = Style.button(panel, UDim2.fromScale(0.8, 0.8), UDim2.fromScale(-0.03, 0.5))
 		plus.Name = "OpenShop"
@@ -77,7 +77,7 @@ local function makeRow(parent: Frame, def: Types.CurrencyDef): Row
 		Gui.aspect(plus, 1)
 		HudKit.bubble(
 			plus,
-			{ Color3.fromRGB(140, 255, 160), Color3.fromRGB(30, 186, 90) },
+			{ Color3.fromRGB(255, 150, 250), Color3.fromRGB(176, 64, 236) },
 			HudKit.ink,
 			0.3
 		)

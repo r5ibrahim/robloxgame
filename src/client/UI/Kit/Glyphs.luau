@@ -4,6 +4,7 @@
 -- Header glyph ~40×40 px. Wallet glyph ~30 px at ~50% opacity.
 local Gui = require(script.Parent.Parent.Components.Gui)
 local IconArt = require(script.Parent.IconArt)
+local IconImages = require(script.Parent.Parent.IconImages)
 local Style = require(script.Parent.Style)
 local Scope = require(script.Parent.Parent.Scope)
 
@@ -217,7 +218,10 @@ function Glyphs.draw(
 	local root = Gui.frame(parent, "Icon_" .. key, size, position)
 	Gui.square(root)
 	local color = tint or Style.white
-	if key == "robux" then
+	-- Full-colour art first (by the exact name, then by alias), else the vector silhouette.
+	if IconImages.label(root, name) or (key ~= name and IconImages.label(root, key)) then
+		root:SetAttribute("BakedIcon", true)
+	elseif key == "robux" then
 		local image = Instance.new("ImageLabel")
 		image.Name = "RobuxMark"
 		image.BackgroundTransparency = 1
@@ -297,6 +301,8 @@ function Glyphs.hasVisiblePieces(parent: Instance, name: string): boolean
 	local icon = parent:FindFirstChild("Icon_" .. iconKey(name), true)
 	if not icon or not icon:IsA("Frame") or not icon.Visible then
 		return false
+	elseif icon:GetAttribute("BakedIcon") == true then
+		return true
 	end
 	for _, child in icon:GetChildren() do
 		if

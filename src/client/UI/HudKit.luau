@@ -127,32 +127,31 @@ function HudKit.shine(object: GuiObject, radius: number)
 	end
 end
 
-export type RoundButton = { root: Frame, button: TextButton, caption: TextLabel }
+export type IconButton = { root: Frame, button: TextButton, caption: TextLabel }
 
--- A round glossy icon button with a caption underneath (Settings, Teleport).
-function HudKit.roundButton(
+-- A big full-colour icon (no plate) with a caption underneath, e.g. Settings and Teleport.
+-- Hover/press pops it.
+function HudKit.iconButton(
 	parent: GuiObject,
 	name: string,
 	icon: string,
 	caption: string,
-	colors: { Color3 },
 	onClick: () -> ()
-): RoundButton
+): IconButton
 	local root = Gui.frame(parent, name, UDim2.fromScale(1, 0.5))
-	local button = Style.button(root, UDim2.fromScale(0.78, 0.78), UDim2.fromScale(0.5, 0))
+	local button = Style.button(root, UDim2.fromScale(1, 0.8), UDim2.fromScale(0.5, 0))
 	button.Name = "Button"
 	button.AnchorPoint = Vector2.new(0.5, 0)
-	Gui.aspect(button, 1)
-	HudKit.bubble(button, colors, HudKit.white, 0.5, 135)
-	HudKit.glyph(button, icon, 0.62)
+	button.BackgroundTransparency = 1
+	local art = Glyphs.draw(button, icon, UDim2.fromScale(1, 1), UDim2.fromScale(0.5, 0.5))
+	art.AnchorPoint = Vector2.new(0.5, 0.5)
 	Style.press(button, onClick)
-	HudKit.shine(button, 0.5)
 	local label = HudKit.text(
 		root,
 		caption,
-		UDim2.fromScale(1.2, 0.24),
-		UDim2.fromScale(-0.1, 0.76),
-		{ max = 30, stroke = 2.5 }
+		UDim2.fromScale(1.3, 0.24),
+		UDim2.fromScale(-0.15, 0.74),
+		{ max = 30, stroke = 3 }
 	)
 	return { root = root, button = button, caption = label }
 end

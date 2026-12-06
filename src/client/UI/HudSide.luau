@@ -10,19 +10,11 @@ local HudSide = {}
 function HudSide.mount(root: Frame, scope: Scope.Scope)
 	local column = Gui.frame(root, "SideButtons", UDim2.fromOffset(0, 0))
 	column.AnchorPoint = Vector2.new(0, 0.5)
-	HudKit.roundButton(column, "Settings", "settings", "Settings", {
-		Color3.fromRGB(226, 233, 248),
-		Color3.fromRGB(128, 146, 186),
-		Color3.fromRGB(86, 98, 140),
-	}, function()
+	HudKit.iconButton(column, "Settings", "settings", "Settings", function()
 		Navigation.open:Fire("settings")
 	end).root.Position =
 		UDim2.fromScale(0, 0)
-	HudKit.roundButton(column, "Teleport", "teleport", "Teleport", {
-		Color3.fromRGB(150, 255, 214),
-		Color3.fromRGB(46, 196, 255),
-		Color3.fromRGB(40, 104, 232),
-	}, function()
+	HudKit.iconButton(column, "Teleport", "teleport", "Teleport", function()
 		Navigation.open:Fire("teleport")
 	end).root.Position =
 		UDim2.fromScale(0, 0.5)
