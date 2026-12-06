@@ -1,5 +1,5 @@
 --!strict
--- Top-right HINT card with a rotating game tip. The X closes it for the session. While it is
+-- Top-right HINT with a rotating game tip on a faint see-through backing. The X closes it for the session. While it is
 -- showing it publishes its width as the PlayerGui "TopRightInset" attribute so toasts and the
 -- rune feed line up beside it instead of underneath.
 local Shared = game:GetService("ReplicatedStorage").Shared
@@ -60,34 +60,38 @@ function HudHint.mount(root: Frame, playerGui: PlayerGui, scope: Scope.Scope)
 	local list = tips()
 	local card = Gui.frame(root, "HintCard", UDim2.fromOffset(0, 0))
 	card.AnchorPoint = Vector2.new(1, 0)
-	HudKit.bubble(
-		card,
-		{ Color3.fromRGB(64, 156, 255), Color3.fromRGB(118, 82, 255), Color3.fromRGB(176, 72, 240) },
-		HudKit.white,
-		0.16,
-		115
-	)
+	-- Barely-there backing: dark, fading out toward the left and bottom edges.
+	card.BackgroundColor3 = HudKit.ink
+	card.BackgroundTransparency = 0
+	HudKit.round(card, 0.2)
+	local shade = Instance.new("UIGradient")
+	shade.Rotation = 20
+	shade.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.45, 0.72),
+		NumberSequenceKeypoint.new(1, 0.55),
+	})
+	shade.Parent = card
 	local pop = Gui.scale(card)
-	HudKit.text(card, "HINT!", UDim2.fromScale(0.6, 0.27), UDim2.fromScale(0.2, 0.06), {
+	HudKit.text(card, "HINT!", UDim2.fromScale(0.5, 0.3), UDim2.fromScale(0.25, 0.04), {
 		colors = { Color3.fromRGB(255, 250, 190), HudKit.yellow },
-		max = 40,
-		stroke = 3,
+		max = 30,
+		stroke = 2.5,
 	})
-	local body = HudKit.text(card, "", UDim2.fromScale(0.9, 0.56), UDim2.fromScale(0.05, 0.36), {
-		max = 26,
-		stroke = 2.2,
+	local body = HudKit.text(card, "", UDim2.fromScale(0.92, 0.6), UDim2.fromScale(0.04, 0.36), {
+		max = 20,
+		stroke = 2,
 	})
-	local close = Style.button(card, UDim2.fromScale(0.25, 0.25), UDim2.fromScale(0.97, 0.07))
+	local close = Style.button(card, UDim2.fromScale(0.3, 0.3), UDim2.fromScale(0.98, 0.04))
 	close.Name = "Close"
 	close.AnchorPoint = Vector2.new(1, 0)
+	close.BackgroundTransparency = 1
 	Gui.aspect(close, 1)
-	HudKit.bubble(
-		close,
-		{ Color3.fromRGB(255, 120, 140), Color3.fromRGB(226, 38, 72) },
-		HudKit.ink,
-		0.3
-	)
-	HudKit.text(close, "X", UDim2.fromScale(0.8, 0.8), UDim2.fromScale(0.1, 0.08), { max = 30 })
+	HudKit.text(close, "X", UDim2.fromScale(1, 1), UDim2.fromScale(0, 0), {
+		colors = { Color3.fromRGB(255, 200, 200), Color3.fromRGB(255, 70, 90) },
+		max = 28,
+		stroke = 2.5,
+	})
 
 	local index = math.random(1, #list)
 	local dismissed = false
@@ -97,9 +101,9 @@ function HudHint.mount(root: Frame, playerGui: PlayerGui, scope: Scope.Scope)
 		local compact = view.Y < 600 or view.X < view.Y
 		local visible = not dismissed and not menuOpen and not compact
 		card.Visible = visible
-		local width = math.round(math.clamp(view.X * 0.18, 240, 380))
+		local width = math.round(math.clamp(view.X * 0.15, 210, 300))
 		local edge = 10
-		card.Size = UDim2.fromOffset(width, math.round(width * 0.44))
+		card.Size = UDim2.fromOffset(width, math.round(width * 0.36))
 		card.Position = UDim2.new(1, -edge, 0, edge)
 		playerGui:SetAttribute("TopRightInset", if visible then width + edge + 6 else 0)
 	end

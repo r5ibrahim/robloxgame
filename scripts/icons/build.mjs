@@ -7,7 +7,7 @@ import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { zstdCompressSync, constants } from "node:zlib";
 import { decodePng } from "../png-rgba.mjs";
-import { currencies } from "./art.mjs";
+import { currencies, effects } from "./art.mjs";
 
 const CHROME = [
 	"C:/Program Files/Google/Chrome/Application/chrome.exe",
@@ -39,3 +39,4 @@ function render(name, svg, size) {
 }
 
 for (const [name, svg] of Object.entries(currencies)) render("currency_" + name, svg, 128);
+for (const [name, svg] of Object.entries(effects)) render("fx_" + name, svg, 256);

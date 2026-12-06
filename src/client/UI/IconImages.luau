@@ -20,6 +20,7 @@ local names: { [string]: string } = {
 	tree = "tree",
 	teleport = "teleport",
 	settings = "settings",
+	rays = "fx_rays",
 }
 for _, id in
 	{

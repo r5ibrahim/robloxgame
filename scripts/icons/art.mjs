@@ -132,3 +132,22 @@ export const currencies = {
 		shape("circle", 'cx="128" cy="128" r="36"', "#fff3c4", 10),
 	),
 };
+
+// Sunburst used behind the pass ad (rotated in game). White so it can be tinted.
+const rays = (() => {
+	let body = "";
+	const count = 12;
+	for (let i = 0; i < count; i++) {
+		const a = ((i * 360) / count) * (Math.PI / 180);
+		const half = 7.5 * (Math.PI / 180);
+		const p = (t) => `${(128 + 128 * Math.cos(t)).toFixed(1)} ${(128 + 128 * Math.sin(t)).toFixed(1)}`;
+		body += `<path d="M128 128 L${p(a - half)} L${p(a + half)} Z" fill="url(#ray)"/>`;
+	}
+	return wrap(
+		body + `<circle cx="128" cy="128" r="70" fill="url(#core)"/>`,
+		`<radialGradient id="ray" cx="128" cy="128" r="128" gradientUnits="userSpaceOnUse"><stop offset="0.1" stop-color="#ffffff" stop-opacity="1"/><stop offset="0.7" stop-color="#ffffff" stop-opacity="0.55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>` +
+			`<radialGradient id="core" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>`,
+	);
+})();
+
+export const effects = { rays };

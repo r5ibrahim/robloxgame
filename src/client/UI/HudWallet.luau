@@ -120,8 +120,8 @@ function HudWallet.mount(root: Frame, scope: Scope.Scope, player: Player): Rende
 		)
 		rowHeight = math.round(math.clamp(view.Y * (if compact then 0.075 else 0.052), 30, 60))
 		local gap = math.max(4, math.round(rowHeight * 0.14))
-		local adHeight = if ad.Visible and not compact then math.round(width * 0.42) else 0
-		local top = math.round(view.Y * (if portrait then 0.3 elseif compact then 0.04 else 0.19))
+		local adHeight = if ad.Visible and not compact then math.round(width * 0.72) else 0
+		local top = math.round(view.Y * (if portrait then 0.3 elseif compact then 0.04 else 0.125))
 		column.Position = UDim2.new(1, if compact then -6 else -12, 0, top)
 		column.Size = UDim2.fromOffset(width, view.Y - top - 8)
 		adFrame.Visible = adHeight > 0
