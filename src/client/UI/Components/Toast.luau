@@ -1,5 +1,6 @@
 --!strict
--- HUD text and panel treatment from refs 01 and 16. No dedicated toast
+-- Toasts slide in from the left edge (the stack lives top-left). HUD text and panel treatment
+-- from refs 01 and 16. No dedicated toast
 -- frame in the capture. At 1080p rows ~300×57 px with 9 px gaps, 3 px
 -- corners, RGB (12,10,14) at 30% transparency and a 1.5 px accent rim.
 -- 16–18 px white italic copy, 1.75 px outline, ~26 px glyph.
@@ -15,7 +16,7 @@ local Toast = {}
 function Toast.stack(parent: Frame): (string, Kind, Color3?, boolean?) -> ()
 	local list = Gui.list(parent, 0)
 	list.Padding = UDim.new(0.022, 0)
-	list.HorizontalAlignment = Enum.HorizontalAlignment.Right
+	list.HorizontalAlignment = Enum.HorizontalAlignment.Left
 	local visible: { Frame } = {}
 	local order = 0
 	return function(text, kind, color, reduced)
@@ -32,7 +33,7 @@ function Toast.stack(parent: Frame): (string, Kind, Color3?, boolean?) -> ()
 			row,
 			"Motion",
 			UDim2.fromScale(1, 1),
-			UDim2.fromScale(if reduced then 0 else 1, 0)
+			UDim2.fromScale(if reduced then 0 else -1, 0)
 		)
 		local tint = color or Kit.colors[kind] or Kit.colors.info
 		local plaque = Kit.panel(layer, {
@@ -66,7 +67,7 @@ function Toast.stack(parent: Frame): (string, Kind, Color3?, boolean?) -> ()
 				row:Destroy()
 				return
 			end
-			local exit = Theme.tween(layer, Theme.soft, { Position = UDim2.fromScale(1, 0) })
+			local exit = Theme.tween(layer, Theme.soft, { Position = UDim2.fromScale(-1, 0) })
 			motion = exit
 			scope.add(exit.Completed:Once(function(playback)
 				if playback == Enum.PlaybackState.Completed then
